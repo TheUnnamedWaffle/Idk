@@ -1,0 +1,674 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Escape Room Hint System</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+        
+        body {
+            background: linear-gradient(135deg, #1a1a2e 0%, #16213e 100%);
+            color: #e6e6e6;
+            min-height: 100vh;
+            padding: 20px;
+        }
+        
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+        
+        header {
+            text-align: center;
+            padding: 30px 0;
+            border-bottom: 2px solid #2d4059;
+            margin-bottom: 40px;
+        }
+        
+        h1 {
+            font-size: 3rem;
+            color: #ffd166;
+            text-shadow: 0 0 10px rgba(255, 209, 102, 0.5);
+            margin-bottom: 10px;
+        }
+        
+        .tagline {
+            font-size: 1.2rem;
+            color: #8f8f8f;
+        }
+        
+        .content {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 30px;
+        }
+        
+        .player-section, .admin-section {
+            flex: 1;
+            min-width: 300px;
+            background: rgba(30, 30, 46, 0.8);
+            border-radius: 15px;
+            padding: 25px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.3);
+            border: 1px solid #2d4059;
+        }
+        
+        .section-title {
+            font-size: 1.8rem;
+            color: #06d6a0;
+            margin-bottom: 25px;
+            padding-bottom: 10px;
+            border-bottom: 1px solid #2d4059;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        
+        .section-title i {
+            font-size: 1.5rem;
+        }
+        
+        .hint-counter {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            background: rgba(13, 13, 26, 0.7);
+            padding: 20px;
+            border-radius: 10px;
+            margin-bottom: 25px;
+            border: 2px solid #2d4059;
+        }
+        
+        .hint-count {
+            font-size: 3.5rem;
+            font-weight: bold;
+            color: #ffd166;
+            text-shadow: 0 0 10px rgba(255, 209, 102, 0.7);
+        }
+        
+        .hint-label {
+            font-size: 1.2rem;
+            color: #8f8f8f;
+        }
+        
+        .hint-buttons {
+            display: flex;
+            flex-direction: column;
+            gap: 15px;
+            margin-bottom: 25px;
+        }
+        
+        .hint-button {
+            padding: 18px 20px;
+            background: linear-gradient(to right, #118ab2, #06d6a0);
+            color: white;
+            border: none;
+            border-radius: 10px;
+            font-size: 1.2rem;
+            font-weight: bold;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        
+        .hint-button:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 5px 15px rgba(6, 214, 160, 0.4);
+        }
+        
+        .hint-button:active {
+            transform: translateY(0);
+        }
+        
+        .hint-button:disabled {
+            background: linear-gradient(to right, #555, #777);
+            cursor: not-allowed;
+            transform: none;
+            box-shadow: none;
+        }
+        
+        .hint-button .hint-number {
+            background: rgba(0, 0, 0, 0.3);
+            padding: 5px 12px;
+            border-radius: 20px;
+        }
+        
+        .hint-display {
+            background: rgba(13, 13, 26, 0.7);
+            padding: 20px;
+            border-radius: 10px;
+            min-height: 120px;
+            border: 2px solid #2d4059;
+        }
+        
+        .hint-display h3 {
+            color: #06d6a0;
+            margin-bottom: 10px;
+        }
+        
+        .hint-text {
+            font-size: 1.1rem;
+            line-height: 1.5;
+            color: #e6e6e6;
+        }
+        
+        .no-hint-selected {
+            color: #8f8f8f;
+            font-style: italic;
+            text-align: center;
+            padding: 30px 0;
+        }
+        
+        .customization-controls {
+            display: flex;
+            flex-direction: column;
+            gap: 20px;
+        }
+        
+        .control-group {
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+        }
+        
+        label {
+            font-size: 1.1rem;
+            color: #ffd166;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+        
+        input, textarea {
+            padding: 12px 15px;
+            background: rgba(13, 13, 26, 0.7);
+            border: 2px solid #2d4059;
+            border-radius: 8px;
+            color: #e6e6e6;
+            font-size: 1rem;
+        }
+        
+        textarea {
+            min-height: 120px;
+            resize: vertical;
+        }
+        
+        .hint-list {
+            display: flex;
+            flex-direction: column;
+            gap: 15px;
+            max-height: 300px;
+            overflow-y: auto;
+            padding-right: 10px;
+        }
+        
+        .hint-item {
+            background: rgba(13, 13, 26, 0.7);
+            padding: 15px;
+            border-radius: 8px;
+            border: 1px solid #2d4059;
+        }
+        
+        .hint-item-header {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 8px;
+        }
+        
+        .hint-item-title {
+            font-weight: bold;
+            color: #06d6a0;
+        }
+        
+        .hint-item-content {
+            color: #e6e6e6;
+            line-height: 1.4;
+        }
+        
+        .admin-buttons {
+            display: flex;
+            gap: 15px;
+            margin-top: 25px;
+        }
+        
+        .admin-button {
+            flex: 1;
+            padding: 15px;
+            border: none;
+            border-radius: 10px;
+            font-size: 1.1rem;
+            font-weight: bold;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+        
+        .save-button {
+            background: linear-gradient(to right, #06d6a0, #118ab2);
+            color: white;
+        }
+        
+        .reset-button {
+            background: linear-gradient(to right, #ef476f, #ff9a5a);
+            color: white;
+        }
+        
+        .admin-button:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.3);
+        }
+        
+        .notification {
+            position: fixed;
+            top: 20px;
+            right: 20px;
+            padding: 15px 25px;
+            border-radius: 10px;
+            font-weight: bold;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.3);
+            opacity: 0;
+            transform: translateX(100px);
+            transition: all 0.5s ease;
+            z-index: 1000;
+        }
+        
+        .notification.show {
+            opacity: 1;
+            transform: translateX(0);
+        }
+        
+        .success {
+            background: linear-gradient(to right, #06d6a0, #118ab2);
+            color: white;
+        }
+        
+        .warning {
+            background: linear-gradient(to right, #ff9a5a, #ef476f);
+            color: white;
+        }
+        
+        footer {
+            text-align: center;
+            margin-top: 50px;
+            padding-top: 20px;
+            border-top: 1px solid #2d4059;
+            color: #8f8f8f;
+            font-size: 0.9rem;
+        }
+        
+        @media (max-width: 768px) {
+            .content {
+                flex-direction: column;
+            }
+            
+            h1 {
+                font-size: 2.2rem;
+            }
+            
+            .admin-buttons {
+                flex-direction: column;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1><i class="fas fa-key"></i> Escape Room Hint System</h1>
+            <p class="tagline">Use your hints wisely to escape!</p>
+        </header>
+        
+        <div class="content">
+            <!-- Player Section -->
+            <section class="player-section">
+                <h2 class="section-title"><i class="fas fa-gamepad"></i> Player Controls</h2>
+                
+                <div class="hint-counter">
+                    <div>
+                        <div class="hint-count" id="hintCount">3</div>
+                        <div class="hint-label">Hints Remaining</div>
+                    </div>
+                    <div>
+                        <i class="fas fa-lightbulb" style="font-size: 3rem; color: #ffd166;"></i>
+                    </div>
+                </div>
+                
+                <div class="hint-buttons">
+                    <button class="hint-button" id="hint1" onclick="useHint(0)">
+                        <span>Hint 1 <span class="hint-number">Puzzle A</span></span>
+                        <i class="fas fa-question-circle"></i>
+                    </button>
+                    
+                    <button class="hint-button" id="hint2" onclick="useHint(1)">
+                        <span>Hint 2 <span class="hint-number">Puzzle B</span></span>
+                        <i class="fas fa-question-circle"></i>
+                    </button>
+                    
+                    <button class="hint-button" id="hint3" onclick="useHint(2)">
+                        <span>Hint 3 <span class="hint-number">Puzzle C</span></span>
+                        <i class="fas fa-question-circle"></i>
+                    </button>
+                </div>
+                
+                <div class="hint-display">
+                    <h3>Selected Hint:</h3>
+                    <div class="hint-text" id="hintDisplay">
+                        <div class="no-hint-selected">
+                            <i class="fas fa-info-circle" style="font-size: 2rem; margin-bottom: 10px;"></i>
+                            <p>No hint selected yet. Click on a hint button above to view a hint.</p>
+                        </div>
+                    </div>
+                </div>
+            </section>
+            
+            <!-- Admin Section -->
+            <section class="admin-section">
+                <h2 class="section-title"><i class="fas fa-cogs"></i> Customization Panel</h2>
+                
+                <div class="customization-controls">
+                    <div class="control-group">
+                        <label for="totalHints"><i class="fas fa-sliders-h"></i> Total Hints Available</label>
+                        <input type="number" id="totalHints" min="1" max="10" value="3">
+                    </div>
+                    
+                    <div class="control-group">
+                        <label for="hintTitle1"><i class="fas fa-edit"></i> Hint 1 Title</label>
+                        <input type="text" id="hintTitle1" value="Puzzle A">
+                        
+                        <label for="hintText1" style="margin-top: 10px;">Hint 1 Content</label>
+                        <textarea id="hintText1">Look for patterns in the symbols on the wall. The sequence is related to the number of angles in each shape.</textarea>
+                    </div>
+                    
+                    <div class="control-group">
+                        <label for="hintTitle2"><i class="fas fa-edit"></i> Hint 2 Title</label>
+                        <input type="text" id="hintTitle2" value="Puzzle B">
+                        
+                        <label for="hintText2" style="margin-top: 10px;">Hint 2 Content</label>
+                        <textarea id="hintText2">The books on the shelf are arranged by color. Count how many of each color there are to get the code.</textarea>
+                    </div>
+                    
+                    <div class="control-group">
+                        <label for="hintTitle3"><i class="fas fa-edit"></i> Hint 3 Title</label>
+                        <input type="text" id="hintTitle3" value="Puzzle C">
+                        
+                        <label for="hintText3" style="margin-top: 10px;">Hint 3 Content</label>
+                        <textarea id="hintText3">The map has hidden coordinates. Use the UV light on the third drawer to reveal them.</textarea>
+                    </div>
+                    
+                    <div class="control-group">
+                        <label><i class="fas fa-list"></i> Current Hints Preview</label>
+                        <div class="hint-list">
+                            <div class="hint-item">
+                                <div class="hint-item-header">
+                                    <span class="hint-item-title" id="previewTitle1">Puzzle A</span>
+                                    <span>Hint 1</span>
+                                </div>
+                                <div class="hint-item-content" id="previewText1">Look for patterns in the symbols on the wall. The sequence is related to the number of angles in each shape.</div>
+                            </div>
+                            
+                            <div class="hint-item">
+                                <div class="hint-item-header">
+                                    <span class="hint-item-title" id="previewTitle2">Puzzle B</span>
+                                    <span>Hint 2</span>
+                                </div>
+                                <div class="hint-item-content" id="previewText2">The books on the shelf are arranged by color. Count how many of each color there are to get the code.</div>
+                            </div>
+                            
+                            <div class="hint-item">
+                                <div class="hint-item-header">
+                                    <span class="hint-item-title" id="previewTitle3">Puzzle C</span>
+                                    <span>Hint 3</span>
+                                </div>
+                                <div class="hint-item-content" id="previewText3">The map has hidden coordinates. Use the UV light on the third drawer to reveal them.</div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="admin-buttons">
+                    <button class="admin-button save-button" onclick="saveCustomization()">
+                        <i class="fas fa-save"></i> Save Changes
+                    </button>
+                    <button class="admin-button reset-button" onclick="resetHints()">
+                        <i class="fas fa-redo"></i> Reset Hints
+                    </button>
+                </div>
+            </section>
+        </div>
+        
+        <footer>
+            <p>Escape Room Hint System &copy; 2023 | Designed for immersive escape room experiences</p>
+        </footer>
+    </div>
+    
+    <!-- Notification Element -->
+    <div class="notification" id="notification"></div>
+
+    <script>
+        // Initial state
+        let hintsRemaining = 3;
+        let hintsUsed = [false, false, false];
+        
+        // Hint data
+        let hintData = [
+            { title: "Puzzle A", text: "Look for patterns in the symbols on the wall. The sequence is related to the number of angles in each shape." },
+            { title: "Puzzle B", text: "The books on the shelf are arranged by color. Count how many of each color there are to get the code." },
+            { title: "Puzzle C", text: "The map has hidden coordinates. Use the UV light on the third drawer to reveal them." }
+        ];
+        
+        // DOM Elements
+        const hintCountElement = document.getElementById('hintCount');
+        const hintButtons = [
+            document.getElementById('hint1'),
+            document.getElementById('hint2'),
+            document.getElementById('hint3')
+        ];
+        const hintDisplayElement = document.getElementById('hintDisplay');
+        const notificationElement = document.getElementById('notification');
+        
+        // Function to use a hint
+        function useHint(hintIndex) {
+            if (hintsRemaining <= 0) {
+                showNotification("No hints remaining!", "warning");
+                return;
+            }
+            
+            if (hintsUsed[hintIndex]) {
+                showNotification("You've already used this hint!", "warning");
+                return;
+            }
+            
+            // Deduct a hint
+            hintsRemaining--;
+            hintCountElement.textContent = hintsRemaining;
+            
+            // Mark hint as used
+            hintsUsed[hintIndex] = true;
+            
+            // Update button state
+            hintButtons[hintIndex].disabled = true;
+            hintButtons[hintIndex].style.background = "linear-gradient(to right, #555, #777)";
+            
+            // Display the hint
+            displayHint(hintIndex);
+            
+            // Show notification
+            showNotification(`Hint ${hintIndex + 1} used! ${hintsRemaining} hint(s) remaining.`, "success");
+            
+            // Update hint buttons text
+            updateHintButtons();
+        }
+        
+        // Function to display a hint
+        function displayHint(hintIndex) {
+            const hint = hintData[hintIndex];
+            
+            hintDisplayElement.innerHTML = `
+                <h3>${hint.title}</h3>
+                <p class="hint-text">${hint.text}</p>
+                <p style="margin-top: 15px; color: #ffd166; font-style: italic;">
+                    <i class="fas fa-exclamation-circle"></i> This hint has been used and cannot be accessed again.
+                </p>
+            `;
+        }
+        
+        // Function to update hint buttons
+        function updateHintButtons() {
+            for (let i = 0; i < hintButtons.length; i++) {
+                const button = hintButtons[i];
+                const hintNumberSpan = button.querySelector('.hint-number');
+                
+                if (hintsUsed[i]) {
+                    hintNumberSpan.textContent = "Used";
+                } else {
+                    hintNumberSpan.textContent = hintData[i].title;
+                }
+                
+                // Disable button if no hints remaining
+                if (hintsRemaining <= 0 && !hintsUsed[i]) {
+                    button.disabled = true;
+                    button.style.background = "linear-gradient(to right, #555, #777)";
+                }
+            }
+        }
+        
+        // Function to save customization
+        function saveCustomization() {
+            // Update total hints
+            const totalHintsInput = document.getElementById('totalHints');
+            const newTotalHints = parseInt(totalHintsInput.value);
+            
+            if (newTotalHints < 1 || newTotalHints > 10) {
+                showNotification("Total hints must be between 1 and 10", "warning");
+                return;
+            }
+            
+            // Update hint data
+            hintData = [
+                {
+                    title: document.getElementById('hintTitle1').value,
+                    text: document.getElementById('hintText1').value
+                },
+                {
+                    title: document.getElementById('hintTitle2').value,
+                    text: document.getElementById('hintText2').value
+                },
+                {
+                    title: document.getElementById('hintTitle3').value,
+                    text: document.getElementById('hintText3').value
+                }
+            ];
+            
+            // Update preview
+            document.getElementById('previewTitle1').textContent = hintData[0].title;
+            document.getElementById('previewText1').textContent = hintData[0].text;
+            document.getElementById('previewTitle2').textContent = hintData[1].title;
+            document.getElementById('previewText2').textContent = hintData[1].text;
+            document.getElementById('previewTitle3').textContent = hintData[2].title;
+            document.getElementById('previewText3').textContent = hintData[2].text;
+            
+            // Reset hints if total changed
+            if (newTotalHints !== hintsRemaining + hintsUsed.filter(used => used).length) {
+                hintsRemaining = newTotalHints;
+                hintsUsed = [false, false, false];
+                hintCountElement.textContent = hintsRemaining;
+                
+                // Re-enable all hint buttons
+                for (let i = 0; i < hintButtons.length; i++) {
+                    hintButtons[i].disabled = false;
+                    hintButtons[i].style.background = "linear-gradient(to right, #118ab2, #06d6a0)";
+                }
+                
+                // Reset hint display
+                hintDisplayElement.innerHTML = `
+                    <div class="no-hint-selected">
+                        <i class="fas fa-info-circle" style="font-size: 2rem; margin-bottom: 10px;"></i>
+                        <p>No hint selected yet. Click on a hint button above to view a hint.</p>
+                    </div>
+                `;
+            }
+            
+            // Update hint buttons text
+            updateHintButtons();
+            
+            showNotification("Customization saved successfully!", "success");
+        }
+        
+        // Function to reset hints
+        function resetHints() {
+            const totalHintsInput = document.getElementById('totalHints');
+            const totalHints = parseInt(totalHintsInput.value);
+            
+            hintsRemaining = totalHints;
+            hintsUsed = [false, false, false];
+            
+            hintCountElement.textContent = hintsRemaining;
+            
+            // Re-enable all hint buttons
+            for (let i = 0; i < hintButtons.length; i++) {
+                hintButtons[i].disabled = false;
+                hintButtons[i].style.background = "linear-gradient(to right, #118ab2, #06d6a0)";
+            }
+            
+            // Reset hint display
+            hintDisplayElement.innerHTML = `
+                <div class="no-hint-selected">
+                    <i class="fas fa-info-circle" style="font-size: 2rem; margin-bottom: 10px;"></i>
+                    <p>No hint selected yet. Click on a hint button above to view a hint.</p>
+                </div>
+            `;
+            
+            // Update hint buttons text
+            updateHintButtons();
+            
+            showNotification("Hints reset successfully!", "success");
+        }
+        
+        // Function to show notifications
+        function showNotification(message, type) {
+            notificationElement.textContent = message;
+            notificationElement.className = `notification ${type} show`;
+            
+            setTimeout(() => {
+                notificationElement.classList.remove('show');
+            }, 3000);
+        }
+        
+        // Initialize the hint buttons
+        updateHintButtons();
+        
+        // Live preview updates
+        document.getElementById('hintTitle1').addEventListener('input', function() {
+            document.getElementById('previewTitle1').textContent = this.value;
+        });
+        
+        document.getElementById('hintText1').addEventListener('input', function() {
+            document.getElementById('previewText1').textContent = this.value;
+        });
+        
+        document.getElementById('hintTitle2').addEventListener('input', function() {
+            document.getElementById('previewTitle2').textContent = this.value;
+        });
+        
+        document.getElementById('hintText2').addEventListener('input', function() {
+            document.getElementById('previewText2').textContent = this.value;
+        });
+        
+        document.getElementById('hintTitle3').addEventListener('input', function() {
+            document.getElementById('previewTitle3').textContent = this.value;
+        });
+        
+        document.getElementById('hintText3').addEventListener('input', function() {
+            document.getElementById('previewText3').textContent = this.value;
+        });
+    </script>
+</body>
+</html>
