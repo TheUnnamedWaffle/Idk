@@ -25,6 +25,177 @@
             margin: 0 auto;
         }
         
+        /* Website Password Protection */
+        .website-password-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(135deg, #0f0f1a 0%, #0a0e1c 100%);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            z-index: 10000;
+            transition: opacity 0.5s ease;
+        }
+        
+        .password-box {
+            background: rgba(30, 30, 46, 0.95);
+            padding: 40px;
+            border-radius: 15px;
+            box-shadow: 0 15px 35px rgba(0, 0, 0, 0.5);
+            border: 2px solid #2d4059;
+            width: 90%;
+            max-width: 500px;
+            text-align: center;
+        }
+        
+        .password-box h2 {
+            color: #ffd166;
+            margin-bottom: 20px;
+            font-size: 1.8rem;
+        }
+        
+        .password-box p {
+            color: #8f8f8f;
+            margin-bottom: 30px;
+            line-height: 1.5;
+        }
+        
+        .password-input-container {
+            position: relative;
+            margin-bottom: 25px;
+        }
+        
+        .password-input {
+            width: 100%;
+            padding: 15px 50px 15px 20px;
+            background: rgba(13, 13, 26, 0.7);
+            border: 2px solid #2d4059;
+            border-radius: 10px;
+            color: #e6e6e6;
+            font-size: 1.1rem;
+            letter-spacing: 3px;
+        }
+        
+        .password-input::placeholder {
+            letter-spacing: normal;
+        }
+        
+        .toggle-password {
+            position: absolute;
+            right: 15px;
+            top: 50%;
+            transform: translateY(-50%);
+            background: none;
+            border: none;
+            color: #8f8f8f;
+            cursor: pointer;
+            font-size: 1.2rem;
+        }
+        
+        .password-submit {
+            width: 100%;
+            padding: 15px;
+            background: linear-gradient(to right, #06d6a0, #118ab2);
+            color: white;
+            border: none;
+            border-radius: 10px;
+            font-size: 1.2rem;
+            font-weight: bold;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+        
+        .password-submit:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 5px 15px rgba(6, 214, 160, 0.4);
+        }
+        
+        .password-error {
+            color: #ef476f;
+            margin-top: 15px;
+            font-size: 0.9rem;
+            display: none;
+        }
+        
+        /* Hidden admin unlock button */
+        .admin-unlock-btn {
+            position: fixed;
+            bottom: 20px;
+            right: 20px;
+            background: rgba(30, 30, 46, 0.8);
+            border: 1px solid #2d4059;
+            border-radius: 50%;
+            width: 60px;
+            height: 60px;
+            color: #8f8f8f;
+            font-size: 1.5rem;
+            cursor: pointer;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            z-index: 100;
+            transition: all 0.3s ease;
+        }
+        
+        .admin-unlock-btn:hover {
+            color: #ffd166;
+            border-color: #ffd166;
+            background: rgba(30, 30, 46, 1);
+        }
+        
+        /* Admin password modal */
+        .admin-password-modal {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(10, 10, 20, 0.95);
+            display: none;
+            justify-content: center;
+            align-items: center;
+            z-index: 1000;
+        }
+        
+        .admin-password-modal.show {
+            display: flex;
+        }
+        
+        .admin-password-box {
+            background: rgba(30, 30, 46, 0.95);
+            padding: 40px;
+            border-radius: 15px;
+            box-shadow: 0 15px 35px rgba(0, 0, 0, 0.5);
+            border: 2px solid #2d4059;
+            width: 90%;
+            max-width: 500px;
+            text-align: center;
+        }
+        
+        .admin-password-box h3 {
+            color: #06d6a0;
+            margin-bottom: 20px;
+            font-size: 1.5rem;
+        }
+        
+        .admin-close-btn {
+            position: absolute;
+            top: 15px;
+            right: 15px;
+            background: none;
+            border: none;
+            color: #8f8f8f;
+            font-size: 1.5rem;
+            cursor: pointer;
+        }
+        
+        .admin-close-btn:hover {
+            color: #ef476f;
+        }
+        
         header {
             text-align: center;
             padding: 30px 0;
@@ -58,6 +229,10 @@
             padding: 25px;
             box-shadow: 0 10px 30px rgba(0, 0, 0, 0.3);
             border: 1px solid #2d4059;
+        }
+        
+        .admin-section {
+            display: none; /* Hidden by default */
         }
         
         .section-title {
@@ -277,7 +452,7 @@
             opacity: 0;
             transform: translateX(100px);
             transition: all 0.5s ease;
-            z-index: 1000;
+            z-index: 100;
         }
         
         .notification.show {
@@ -320,7 +495,48 @@
     </style>
 </head>
 <body>
-    <div class="container">
+    <!-- Website Password Protection Overlay -->
+    <div class="website-password-overlay" id="websitePasswordOverlay">
+        <div class="password-box">
+            <h2><i class="fas fa-lock"></i> Escape Room Hint System</h2>
+            <p>This system is protected. Please enter the website access password to continue.</p>
+            <div class="password-input-container">
+                <input type="password" class="password-input" id="websitePassword" placeholder="Enter website password">
+                <button class="toggle-password" id="toggleWebsitePassword">
+                    <i class="fas fa-eye"></i>
+                </button>
+            </div>
+            <button class="password-submit" id="submitWebsitePassword">Access System</button>
+            <div class="password-error" id="websitePasswordError">Incorrect password. Please try again.</div>
+        </div>
+    </div>
+    
+    <!-- Admin Password Modal -->
+    <div class="admin-password-modal" id="adminPasswordModal">
+        <div class="admin-password-box">
+            <button class="admin-close-btn" id="closeAdminModal">
+                <i class="fas fa-times"></i>
+            </button>
+            <h3><i class="fas fa-user-lock"></i> Admin Access Required</h3>
+            <p>Enter admin password to access customization panel.</p>
+            <div class="password-input-container">
+                <input type="password" class="password-input" id="adminPassword" placeholder="Enter admin password">
+                <button class="toggle-password" id="toggleAdminPassword">
+                    <i class="fas fa-eye"></i>
+                </button>
+            </div>
+            <button class="password-submit" id="submitAdminPassword">Unlock Admin Panel</button>
+            <div class="password-error" id="adminPasswordError">Incorrect admin password.</div>
+        </div>
+    </div>
+    
+    <!-- Hidden Admin Unlock Button -->
+    <div class="admin-unlock-btn" id="adminUnlockBtn" title="Unlock Admin Panel">
+        <i class="fas fa-cog"></i>
+    </div>
+    
+    <!-- Main Content (hidden until website password is entered) -->
+    <div class="container" id="mainContent" style="display: none;">
         <header>
             <h1><i class="fas fa-key"></i> Escape Room Hint System</h1>
             <p class="tagline">Use your hints wisely to escape!</p>
@@ -369,8 +585,8 @@
                 </div>
             </section>
             
-            <!-- Admin Section -->
-            <section class="admin-section">
+            <!-- Admin Section (hidden by default) -->
+            <section class="admin-section" id="adminSection">
                 <h2 class="section-title"><i class="fas fa-cogs"></i> Customization Panel</h2>
                 
                 <div class="customization-controls">
@@ -440,12 +656,15 @@
                     <button class="admin-button reset-button" onclick="resetHints()">
                         <i class="fas fa-redo"></i> Reset Hints
                     </button>
+                    <button class="admin-button reset-button" onclick="lockAdminPanel()">
+                        <i class="fas fa-lock"></i> Lock Panel
+                    </button>
                 </div>
             </section>
         </div>
         
         <footer>
-            <p>Escape Room Hint System &copy; 2023 | Designed for immersive escape room experiences</p>
+            <p>Escape Room Hint System &copy; 2023 | Secure Access Required</p>
         </footer>
     </div>
     
@@ -453,9 +672,20 @@
     <div class="notification" id="notification"></div>
 
     <script>
+        // ===========================================
+        // PASSWORDS (CHANGE THESE FOR YOUR ESCAPE ROOM)
+        // ===========================================
+        // Website access password (for players/participants)
+        const WEBSITE_PASSWORD = "escape2023";
+        
+        // Admin panel password (for game masters)
+        const ADMIN_PASSWORD = "masterkey789";
+        // ===========================================
+        
         // Initial state
         let hintsRemaining = 3;
         let hintsUsed = [false, false, false];
+        let adminUnlocked = false;
         
         // Hint data
         let hintData = [
@@ -465,6 +695,15 @@
         ];
         
         // DOM Elements
+        const websitePasswordOverlay = document.getElementById('websitePasswordOverlay');
+        const mainContent = document.getElementById('mainContent');
+        const websitePasswordInput = document.getElementById('websitePassword');
+        const websitePasswordError = document.getElementById('websitePasswordError');
+        const adminPasswordModal = document.getElementById('adminPasswordModal');
+        const adminPasswordInput = document.getElementById('adminPassword');
+        const adminPasswordError = document.getElementById('adminPasswordError');
+        const adminUnlockBtn = document.getElementById('adminUnlockBtn');
+        const adminSection = document.getElementById('adminSection');
         const hintCountElement = document.getElementById('hintCount');
         const hintButtons = [
             document.getElementById('hint1'),
@@ -473,6 +712,120 @@
         ];
         const hintDisplayElement = document.getElementById('hintDisplay');
         const notificationElement = document.getElementById('notification');
+        
+        // Password toggle functionality
+        function setupPasswordToggles() {
+            // Website password toggle
+            document.getElementById('toggleWebsitePassword').addEventListener('click', function() {
+                const type = websitePasswordInput.getAttribute('type') === 'password' ? 'text' : 'password';
+                websitePasswordInput.setAttribute('type', type);
+                this.innerHTML = type === 'password' ? '<i class="fas fa-eye"></i>' : '<i class="fas fa-eye-slash"></i>';
+            });
+            
+            // Admin password toggle
+            document.getElementById('toggleAdminPassword').addEventListener('click', function() {
+                const type = adminPasswordInput.getAttribute('type') === 'password' ? 'text' : 'password';
+                adminPasswordInput.setAttribute('type', type);
+                this.innerHTML = type === 'password' ? '<i class="fas fa-eye"></i>' : '<i class="fas fa-eye-slash"></i>';
+            });
+        }
+        
+        // Website password submission
+        document.getElementById('submitWebsitePassword').addEventListener('click', function() {
+            const enteredPassword = websitePasswordInput.value.trim();
+            
+            if (enteredPassword === WEBSITE_PASSWORD) {
+                // Correct password - show main content
+                websitePasswordOverlay.style.opacity = '0';
+                setTimeout(() => {
+                    websitePasswordOverlay.style.display = 'none';
+                    mainContent.style.display = 'block';
+                    showNotification("Access granted! Welcome to the Escape Room Hint System.", "success");
+                }, 500);
+            } else {
+                // Incorrect password - show error
+                websitePasswordError.style.display = 'block';
+                websitePasswordInput.value = '';
+                websitePasswordInput.focus();
+                
+                // Add shake animation
+                websitePasswordInput.style.animation = 'shake 0.5s';
+                setTimeout(() => {
+                    websitePasswordInput.style.animation = '';
+                }, 500);
+            }
+        });
+        
+        // Allow Enter key to submit website password
+        websitePasswordInput.addEventListener('keypress', function(e) {
+            if (e.key === 'Enter') {
+                document.getElementById('submitWebsitePassword').click();
+            }
+        });
+        
+        // Admin unlock button click
+        adminUnlockBtn.addEventListener('click', function() {
+            adminPasswordModal.classList.add('show');
+            adminPasswordInput.focus();
+        });
+        
+        // Close admin modal
+        document.getElementById('closeAdminModal').addEventListener('click', function() {
+            adminPasswordModal.classList.remove('show');
+            adminPasswordInput.value = '';
+            adminPasswordError.style.display = 'none';
+        });
+        
+        // Admin password submission
+        document.getElementById('submitAdminPassword').addEventListener('click', function() {
+            const enteredPassword = adminPasswordInput.value.trim();
+            
+            if (enteredPassword === ADMIN_PASSWORD) {
+                // Correct password - unlock admin panel
+                adminUnlocked = true;
+                adminSection.style.display = 'block';
+                adminPasswordModal.classList.remove('show');
+                adminPasswordInput.value = '';
+                adminPasswordError.style.display = 'none';
+                showNotification("Admin panel unlocked! Customization enabled.", "success");
+            } else {
+                // Incorrect password - show error
+                adminPasswordError.style.display = 'block';
+                adminPasswordInput.value = '';
+                adminPasswordInput.focus();
+                
+                // Add shake animation
+                adminPasswordInput.style.animation = 'shake 0.5s';
+                setTimeout(() => {
+                    adminPasswordInput.style.animation = '';
+                }, 500);
+            }
+        });
+        
+        // Allow Enter key to submit admin password
+        adminPasswordInput.addEventListener('keypress', function(e) {
+            if (e.key === 'Enter') {
+                document.getElementById('submitAdminPassword').click();
+            }
+        });
+        
+        // Lock admin panel
+        function lockAdminPanel() {
+            adminUnlocked = false;
+            adminSection.style.display = 'none';
+            showNotification("Admin panel locked.", "warning");
+        }
+        
+        // Add CSS for shake animation
+        const style = document.createElement('style');
+        style.textContent = `
+            @keyframes shake {
+                0%, 100% {transform: translateX(0);}
+                10%, 30%, 50%, 70%, 90% {transform: translateX(-5px);}
+                20%, 40%, 60%, 80% {transform: translateX(5px);}
+            }
+        `;
+        document.head.appendChild(style);
         
         // Function to use a hint
         function useHint(hintIndex) {
@@ -542,6 +895,11 @@
         
         // Function to save customization
         function saveCustomization() {
+            if (!adminUnlocked) {
+                showNotification("Admin panel is locked. Unlock it first.", "warning");
+                return;
+            }
+            
             // Update total hints
             const totalHintsInput = document.getElementById('totalHints');
             const newTotalHints = parseInt(totalHintsInput.value);
@@ -604,6 +962,11 @@
         
         // Function to reset hints
         function resetHints() {
+            if (!adminUnlocked) {
+                showNotification("Admin panel is locked. Unlock it first.", "warning");
+                return;
+            }
+            
             const totalHintsInput = document.getElementById('totalHints');
             const totalHints = parseInt(totalHintsInput.value);
             
@@ -643,31 +1006,58 @@
         }
         
         // Initialize the hint buttons
-        updateHintButtons();
+        function initHintSystem() {
+            updateHintButtons();
+            
+            // Live preview updates
+            document.getElementById('hintTitle1').addEventListener('input', function() {
+                document.getElementById('previewTitle1').textContent = this.value;
+            });
+            
+            document.getElementById('hintText1').addEventListener('input', function() {
+                document.getElementById('previewText1').textContent = this.value;
+            });
+            
+            document.getElementById('hintTitle2').addEventListener('input', function() {
+                document.getElementById('previewTitle2').textContent = this.value;
+            });
+            
+            document.getElementById('hintText2').addEventListener('input', function() {
+                document.getElementById('previewText2').textContent = this.value;
+            });
+            
+            document.getElementById('hintTitle3').addEventListener('input', function() {
+                document.getElementById('previewTitle3').textContent = this.value;
+            });
+            
+            document.getElementById('hintText3').addEventListener('input', function() {
+                document.getElementById('previewText3').textContent = this.value;
+            });
+        }
         
-        // Live preview updates
-        document.getElementById('hintTitle1').addEventListener('input', function() {
-            document.getElementById('previewTitle1').textContent = this.value;
+        // Initialize everything when the page loads
+        window.addEventListener('DOMContentLoaded', function() {
+            setupPasswordToggles();
+            initHintSystem();
+            
+            // Focus on website password input
+            websitePasswordInput.focus();
+            
+            // Hide admin unlock button initially (it will appear after website password is entered)
+            adminUnlockBtn.style.display = 'none';
+            
+            // Show admin unlock button only after website password is entered
+            setTimeout(() => {
+                // This will run after main content is shown
+                // The button is always present but hidden until needed
+            }, 100);
         });
         
-        document.getElementById('hintText1').addEventListener('input', function() {
-            document.getElementById('previewText1').textContent = this.value;
-        });
-        
-        document.getElementById('hintTitle2').addEventListener('input', function() {
-            document.getElementById('previewTitle2').textContent = this.value;
-        });
-        
-        document.getElementById('hintText2').addEventListener('input', function() {
-            document.getElementById('previewText2').textContent = this.value;
-        });
-        
-        document.getElementById('hintTitle3').addEventListener('input', function() {
-            document.getElementById('previewTitle3').textContent = this.value;
-        });
-        
-        document.getElementById('hintText3').addEventListener('input', function() {
-            document.getElementById('previewText3').textContent = this.value;
+        // When website password is accepted, show admin unlock button
+        document.getElementById('submitWebsitePassword').addEventListener('click', function() {
+            setTimeout(() => {
+                adminUnlockBtn.style.display = 'flex';
+            }, 600);
         });
     </script>
 </body>
